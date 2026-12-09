@@ -1,0 +1,49 @@
+# Local stack: MinIO stands in for AWS S3, a Spark+Delta container runs the jobs.
+# Dev-only credentials below; real AWS credentials never go in this file.
+x-s3-env: &s3-env
+  S3_ENDPOINT: http://minio:9000
+  AWS_ACCESS_KEY_ID: minioadmin
+  AWS_SECRET_ACCESS_KEY: minioadmin
+  RAW_BUCKET: raw
+  LAKE_BUCKET: lakehouse
+
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # web console
+    volumes:
+      - minio-data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 2; done;
+      mc mb --ignore-existing local/raw local/lakehouse;
+      echo 'buckets ready';
+      "
+
+  jobs:
+    build: .
+    image: ecommerce-lakehouse:dev
+    profiles: ["jobs"]          # started on demand via `docker compose run`
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      <<: *s3-env
+    working_dir: /app
+    volumes:
+      - .:/app
+
+volumes:
+  minio-data:
