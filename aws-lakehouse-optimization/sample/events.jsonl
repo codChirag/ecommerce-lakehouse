@@ -1,0 +1,3 @@
+{"event_id":"evt-00000","order_id":"ord-00000","customer_id":"cust-0000","event_type":" shipped ","amount":250.0,"event_ts":"2025-11-01T09:00:00Z","city":"mumbai"}
+{"event_id":"evt-00001","order_id":"ord-00000","customer_id":"cust-0001","event_type":"PAID","amount":281.5,"event_ts":"2025-11-01T09:07:00Z","city":"pune"}
+{"event_id":"evt-00002","order_id":"ord-00001","customer_id":"cust-0002","event_type":"PAID","amount":313.0,"event_ts":"2025-11-01T09:14:00Z","city":"bengaluru"}

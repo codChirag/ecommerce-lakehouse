@@ -16,6 +16,6 @@ jobs:
       - name: Install test dependencies
         run: pip install -r requirements.txt
       - name: Compile Python modules
-        run: python -m compileall -q src tests dags
+        run: python -m compileall -q src tests dags aws-lakehouse-optimization/glue aws-lakehouse-optimization/scripts
       - name: Run unit tests
         run: pytest -q

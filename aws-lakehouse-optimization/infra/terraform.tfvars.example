@@ -1,0 +1,4 @@
+aws_region           = "ap-south-1"
+raw_bucket_name      = "replace-with-a-globally-unique-raw-bucket"
+curated_bucket_name  = "replace-with-a-globally-unique-curated-bucket"
+analytics_bucket_name = "replace-with-a-globally-unique-analytics-bucket"
