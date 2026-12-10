@@ -4,6 +4,8 @@ An end-to-end batch data-engineering project that turns synthetic e-commerce sou
 
 The project demonstrates production lakehouse patterns. Raw files are landed, preserved with audit metadata, cleaned and deduplicated, modelled into facts and dimensions, and checked by a quality gate before reporting tables are published.
 
+The repository also contains a separate AWS-focused reference project, [Data Lakehouse with ETL and Optimization](aws-lakehouse-optimization/README.md). It covers Glue workflows, Delta Lake on S3, partitioning, caching, Athena, and Redshift Spectrum.
+
 ## Architecture
 
 ```mermaid
