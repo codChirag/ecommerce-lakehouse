@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main, full-ecommerce-lakehouse]
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: pip install -r requirements.txt
+      - name: Compile Python modules
+        run: python -m compileall -q src tests dags
+      - name: Run unit tests
+        run: pytest -q
