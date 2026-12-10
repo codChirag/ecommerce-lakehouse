@@ -1,6 +1,6 @@
 RUN = docker compose run --rm jobs
 
-.PHONY: up down build generate upload bronze verify pipeline test clean
+.PHONY: up down build generate upload bronze silver gold verify pipeline test clean
 
 up:        ## start MinIO and create the buckets
 	docker compose up -d minio minio-init
@@ -20,10 +20,17 @@ upload:    ## push raw CSVs to the raw bucket
 bronze:    ## raw CSV -> bronze Delta tables
 	$(RUN) python -m src.ingestion.bronze_load
 
-verify:    ## row counts, partitions, Delta versions
-	$(RUN) python -m src.ingestion.verify_bronze
+silver:    ## bronze -> cleaned, typed, deduplicated silver tables
+	$(RUN) python -m src.transform.silver_transform
 
-pipeline: generate upload bronze verify   ## everything so far, end to end
+gold:      ## silver -> dimensional and reporting gold tables
+	$(RUN) python -m src.transform.gold_build
+
+verify:    ## run the data-quality gate
+	$(RUN) python -m src.quality.run_checks
+
+pipeline:  ## run the complete lakehouse pipeline and quality gate
+	$(RUN) python -m src.pipeline.run_pipeline --clean
 
 test:
 	$(RUN) python -m pytest -q

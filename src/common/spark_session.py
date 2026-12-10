@@ -1,4 +1,6 @@
-"""One place to build a Delta-enabled SparkSession that talks to S3 / MinIO."""
+"""One place to build a Delta-enabled SparkSession for local or AWS runs."""
+import os
+
 from pyspark.sql import SparkSession
 
 from src.common import config
@@ -14,7 +16,7 @@ def get_spark(app_name: str = "ecommerce-lakehouse") -> SparkSession:
         # Keep partition values (e.g. ingest_date=2025-01-01) as plain strings
         .config("spark.sql.sources.partitionColumnTypeInference.enabled", "false")
         # Small local dataset: fewer shuffle partitions is much faster
-        .config("spark.sql.shuffle.partitions", "8")
+        .config("spark.sql.shuffle.partitions", os.getenv("SPARK_SHUFFLE_PARTITIONS", "8"))
         # S3A
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
     )
